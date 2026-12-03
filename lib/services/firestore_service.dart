@@ -1,31 +1,31 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FirestoreService {
-  final FirebaseFirestore db =
-      FirebaseFirestore.instance;
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  Future<void> addProduct(
-    Map<String, dynamic> product,
-  ) async {
-    await db.collection('products').add({
-      ...product,
+  Future<void> createOrder({
+    required String userId,
+    required List<Map<String, Object>> items,
+    required double total,
+    required String address,
+    required String paymentMethod, // 'Efectivo' o 'Tarjeta'
+  }) async {
+    await _db.collection('orders').add({
+      'userId': userId,
+      'items': items,
+      'total': total,
+      'address': address,
+      'paymentMethod': paymentMethod,
+      'status': 'Pendiente',
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
 
-  Stream<QuerySnapshot<Map<String, dynamic>>>
-      getProducts() {
-    return db.collection('products').snapshots();
-  }
-
-  Future<void> updateProduct(
-    String id,
-    Map<String, dynamic> data,
-  ) async {
-    await db.collection('products').doc(id).update(data);
-  }
-
-  Future<void> deleteProduct(String id) async {
-    await db.collection('products').doc(id).delete();
+  Stream<QuerySnapshot> getUserOrders(String userId) {
+    return _db
+        .collection('orders')
+        .where('userId', isEqualTo: userId)
+        .orderBy('createdAt', descending: true)
+        .snapshots();
   }
 }
