@@ -36,7 +36,21 @@ class OrderScreen extends StatelessWidget {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
 
-          final docs = snapshot.data?.docs ?? [];
+          final docs = List<QueryDocumentSnapshot>.from(
+            snapshot.data?.docs ?? [],
+          );
+
+          docs.sort((a, b) {
+            final dataA = a.data() as Map<String, dynamic>;
+            final dataB = b.data() as Map<String, dynamic>;
+            final tsA = dataA['createdAt'] as Timestamp?;
+            final tsB = dataB['createdAt'] as Timestamp?;
+            if (tsA == null && tsB == null) return 0;
+            if (tsA == null) return 1;
+            if (tsB == null) return -1;
+            return tsB.compareTo(tsA);
+          });
+
           if (docs.isEmpty) {
             return const Center(
               child: Text('Aún no tienes pedidos realizados'),
