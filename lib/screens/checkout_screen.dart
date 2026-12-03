@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
@@ -74,13 +75,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         };
       }).toList();
 
-      await _firestoreService.createOrder(
-        userId: user.uid,
-        items: orderItems,
-        total: cart.totalAmount,
-        address: address,
-        paymentMethod: _selectedPaymentMethod,
-      );
+      await _firestoreService
+          .createOrder(
+            userId: user.uid,
+            items: orderItems,
+            total: cart.totalAmount,
+            address: address,
+            paymentMethod: _selectedPaymentMethod,
+          )
+          .timeout(const Duration(seconds: 8));
 
       if (!mounted) return;
       Navigator.of(context).pop(); // Cierra LoadingDialog
@@ -95,6 +98,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
+    } on TimeoutException {
+      if (!mounted) return;
+      Navigator.of(context).pop(); // Cierra LoadingDialog
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'La conexión con Firestore tardó demasiado. Revisa tu red o reglas de Firestore.',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       Navigator.of(context).pop(); // Cierra LoadingDialog
